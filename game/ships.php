@@ -258,7 +258,12 @@ function shipsScreen_processing($vars)
 			if ($new_ship_name != $ship['name'])
 				sc_query('UPDATE ships SET name = "'.sanitizeString($new_ship_name).'" WHERE id = '.$ship_id);
 
-			$dirty_orders = explode(':', $vars['ship_orders'][$ship_id]);
+			// Orders without arguments (e.g. "standby") may omit the colon; keep a 2-element array
+			// so list() and in_array() against getValidOrders() stay consistent.
+			$order_string = $vars['ship_orders'][$ship_id] ?? '';
+			$dirty_orders = str_contains($order_string, ':')
+				? explode(':', $order_string, 2)
+				: array($order_string, '');
 			list($orders, $order_arguments) = $dirty_orders;
 			
 			// If the orders are the same, we skip as well.
@@ -266,7 +271,7 @@ function shipsScreen_processing($vars)
 				{
 				// Coordinates arguments are store in galactic space in the table. If we have coordinates as
 				// arguments we need to convert them. Otherwise, we keep what we had.
-				$arguments = (strpos($order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
+				$arguments = (strpos((string)$order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
 				
 				// Skip this iteration if the arguments are the same as before (the orders are too).
 				if ($ship['order_arguments'] == $arguments) continue;
@@ -662,7 +667,10 @@ function fleetsScreen_processing($vars, $ships_processed = false)
 			if ($ship['name'] != $new_ship_name)
 				sc_query('UPDATE ships SET name = "'.sanitizeString($new_ship_name).'" WHERE id = '.$ship_id);
 				
-			$dirty_orders = explode(':', $vars['ship_orders'][$ship_id]);
+			$order_string = $vars['ship_orders'][$ship_id] ?? '';
+			$dirty_orders = str_contains($order_string, ':')
+				? explode(':', $order_string, 2)
+				: array($order_string, '');
 			list($orders, $order_arguments) = $dirty_orders;
 			
 			// If the orders are the same, we skip as well.
@@ -670,7 +678,7 @@ function fleetsScreen_processing($vars, $ships_processed = false)
 				{
 				// Coordinates arguments are store in galactic space in the table. If we have coordinates as
 				// arguments we need to convert them. Otherwise, we keep what we had.
-				$arguments = (strpos($order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
+				$arguments = (strpos((string)$order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
 				
 				if ($ship['order_arguments'] == $arguments) continue;
 				}
@@ -728,14 +736,17 @@ function fleetsScreen_processing($vars, $ships_processed = false)
 			if ($fleet['name'] != $new_fleet_name)
 				sc_query('UPDATE fleets SET name = "'.sanitizeString($new_fleet_name).'" WHERE id = '.$fleet_id);
 				
-			list($orders, $order_arguments) = explode(':', $vars['fleet_orders'][$fleet_id]);
+			$fleet_order_string = $vars['fleet_orders'][$fleet_id] ?? '';
+			list($orders, $order_arguments) = str_contains($fleet_order_string, ':')
+				? explode(':', $fleet_order_string, 2)
+				: array($fleet_order_string, '');
 
 			// If the orders are the same, we skip as well.
 			if ($fleet['orders'] == $orders)
 				{
 				// Coordinates arguments are store in galactic space in the table. If we have coordinates as
 				// arguments we need to convert them. Otherwise, we keep what we had.
-				$arguments = (strpos($order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
+				$arguments = (strpos((string)$order_arguments, ',') ? xlateToGalactic($order_arguments) : $order_arguments);
 
 				if ($fleet['order_arguments'] == $arguments) continue;
 				
