@@ -36,12 +36,12 @@ function haltSeries($vars)
 
 function haltSeries_processing($vars)
 {
-	if ($vars['cancel'])
+	if (isset($vars['cancel']))
 		{
 		sendEmpireMessage($vars['empire_data'], 'Halt series cancelled.');
 		return mainPage_admin($vars);
 		}
-	else if ($vars['halt'])
+	else if (isset($vars['halt']))
 		{
 		$series = getSeries($vars['seriesToHalt']);
 

@@ -46,13 +46,13 @@ function killGame($vars)
 
 function killGame_processing($vars)
 {
-	if ($vars['cancel'])
+	if (isset($vars['cancel']))
 		{
 		sendEmpireMessage($vars['empire_data'], 'Kill game canceled.');
 		return mainPage_admin($vars);
 		}
 		
-	if ($vars['killGame'])
+	if (isset($vars['killGame']))
 		{
 		error_log('gameToKill: ' . $vars['gameToKill']);
 		$game = getGameByID($vars['gameToKill']);

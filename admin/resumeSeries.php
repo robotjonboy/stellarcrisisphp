@@ -40,12 +40,12 @@ function resumeSeries_processing($vars)
 {
 	global $server;
 	
-	if ($vars['cancel'])
+	if (isset($vars['cancel']))
 		{
 		sendEmpireMessage($vars['empire_data'], 'Resume series cancelled.');
 		return mainPage_admin($vars);
 		}
-	else if ($vars['resume'])
+	else if (isset($vars['resume']))
 		{
 		$series = getSeries($vars['seriesToResume']);
 

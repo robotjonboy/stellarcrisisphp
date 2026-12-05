@@ -120,13 +120,13 @@ spawnOpenGamesUpdateSpawnButton();
 
 function spawnOpenGames_processing($vars)
 {
-	if ($vars['cancel'])
+	if (isset($vars['cancel']))
 		{
 		sendEmpireMessage($vars['empire_data'], 'Spawn open games cancelled.');
 		return mainPage_admin($vars);
 		}
 
-	if ($vars['spawn'])
+	if (isset($vars['spawn']))
 		{
 		$selected = array();
 		if (isset($vars['seriesToSpawn']) && is_array($vars['seriesToSpawn']))

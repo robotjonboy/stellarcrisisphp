@@ -369,11 +369,9 @@ function eraseGame($game_id)
 {
 	$game_id = (int) $game_id;
 	
-	$tables = 'scouting_reports INNER JOIN players ON scouting_reports.player_id = players.id';
-	sc_query('DELETE scouting_reports.* FROM '.$tables.' WHERE players.game_id = '.$game_id);
-
-	$tables = 'messages INNER JOIN players ON messages.player_id = players.id';
-	sc_query('DELETE messages.* FROM '.$tables.' WHERE players.game_id = '.$game_id);
+	// MariaDB rejects the old "DELETE table.* FROM ..." join syntax.
+	sc_query('DELETE FROM scouting_reports WHERE player_id IN (SELECT id FROM players WHERE game_id = '.$game_id.')');
+	sc_query('DELETE FROM messages WHERE player_id IN (SELECT id FROM players WHERE game_id = '.$game_id.')');
 
 	sc_query('DELETE FROM diplomacies WHERE game_id = '.$game_id);
 	sc_query('DELETE FROM explored WHERE game_id = '.$game_id);

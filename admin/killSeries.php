@@ -23,8 +23,9 @@ function killSeries($vars)
 	$fields[] = 'COUNT(DISTINCT games.id) AS game_count';
 	$fields[] = 'COUNT(DISTINCT players.id) AS player_count';
 
-	$tables = 'series INNER JOIN games ON series.id = games.series_id INNER JOIN players ON games.id = players.game_id';
-	$select = sc_query('SELECT '.implode(',', $fields).' FROM '.$tables.' GROUP BY id, name ORDER BY name');
+	// LEFT JOINs so empty series (no games / no players) still appear in the list.
+	$tables = 'series LEFT JOIN games ON series.id = games.series_id LEFT JOIN players ON games.id = players.game_id';
+	$select = sc_query('SELECT '.implode(',', $fields).' FROM '.$tables.' GROUP BY series.id, series.name ORDER BY series.name');
 	while ($series = sc_fetch_assoc($select))
 		echo '<option value="'.$series['id'].'">'.$series['name'].' ('.$series['game_count'].' game'.($series['game_count'] != 1 ? 's' : '').
 			 ', '.$series['player_count'].' player'.($series['player_count'] != 1 ? 's' : '').')';
@@ -43,13 +44,13 @@ function killSeries($vars)
 
 function killSeries_processing($vars)
 {
-	if ($vars['cancel'])
+	if (isset($vars['cancel']))
 		{
 		sendEmpireMessage($vars['empire_data'], 'Kill series cancelled.');
 		return mainPage_admin($vars);
 		}
 		
-	if ($vars['killSeries'])
+	if (isset($vars['killSeries']))
 		{
 		$series = getSeries($vars['seriesToKill']);
 
@@ -64,37 +65,26 @@ function killSeries_processing($vars)
 		while ($empire = sc_fetch_assoc($select))
 			sendEmpireMessage($empire, '<span class=red>'.$series['name'].'</span> has been killed.');
 			
-		// Cleanup.
+		// Cleanup. MariaDB rejects the old "DELETE table.* FROM ..." join syntax.
+		$series_id = (int)$series['id'];
 
-		$tables = 'series INNER JOIN games ON series.id = games.series_id '.
-						 'INNER JOIN players ON games.id = players.game_id '.
-						 'INNER JOIN messages ON players.id = messages.player_id';
-		sc_query('DELETE messages.* FROM '.$tables.' WHERE series.id = '.$series['id']);
+		sc_query('DELETE FROM messages WHERE player_id IN (SELECT id FROM players WHERE series_id = '.$series_id.')');
+		sc_query('DELETE FROM scouting_reports WHERE player_id IN (SELECT id FROM players WHERE series_id = '.$series_id.')');
+		sc_query('DELETE FROM bridier WHERE game_id IN (SELECT id FROM games WHERE series_id = '.$series_id.')');
+		sc_query('DELETE FROM history WHERE game_id IN (SELECT id FROM games WHERE series_id = '.$series_id.')');
+		sc_query('DELETE FROM game_ship_type_options WHERE game_id IN (SELECT id FROM games WHERE series_id = '.$series_id.')');
 
-		$tables = 'series INNER JOIN games ON series.id = games.series_id '.
-						 'INNER JOIN players ON games.id = players.game_id '.
-						 'INNER JOIN scouting_reports ON players.id = scouting_reports.player_id';
-		sc_query('DELETE scouting_reports.* FROM '.$tables.' WHERE series.id = '.$series['id']);
+		sc_query('DELETE FROM diplomacies WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM explored WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM fleets WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM games WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM invitations WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM players WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM ships WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM systems WHERE series_id = '.$series_id);
+		sc_query('DELETE FROM series_ship_type_options WHERE series_id = '.$series_id);
 
-		// Delete bridier data for ongoing games.
-		$tables = 'series INNER JOIN games ON series.id = games.series_id '.
-						 'INNER JOIN bridier ON games.id = bridier.game_id';
-		sc_query('DELETE bridier.* FROM '.$tables.' WHERE series.id = '.$series['id']);
-
-		$tables = 'series INNER JOIN games ON series.id = games.series_id '.
-						 'INNER JOIN history ON games.id = history.game_id';
-		sc_query('DELETE history.* FROM '.$tables.' WHERE series.id = '.$series['id']);
-
-		sc_query('DELETE FROM diplomacies WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM explored WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM fleets WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM games WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM invitations WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM players WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM ships WHERE series_id = '.$series['id']);
-		sc_query('DELETE FROM systems WHERE series_id = '.$series['id']);
-
-		sc_query('DELETE FROM series WHERE id = '.$series['id']);
+		sc_query('DELETE FROM series WHERE id = '.$series_id);
 
 		sendEmpireMessage($vars['empire_data'], '<span class=red>'.$series['name'].'</span> has been killed.');
 		return mainPage_admin($vars);
