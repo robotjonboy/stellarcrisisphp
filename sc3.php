@@ -419,6 +419,12 @@ function sc3SeriesLevelValuesFromVars($vars, $is_custom = false)
 	$values[] = 'max_ag_ratio = '.floatval($vars['max_ag_ratio'] ?? 100);
 	$values[] = 'max_ships = '.intval($vars['max_ships'] ?? 0);
 	$values[] = 'initial_tech = '.floatval($vars['initial_tech'] ?? 1.0);
+	$picks = isset($vars['initial_tech_picks']) ? intval($vars['initial_tech_picks']) : 1;
+	if ($picks < 0)
+		$picks = 0;
+	if ($picks > 16)
+		$picks = 16;
+	$values[] = 'initial_tech_picks = '.$picks;
 	$values[] = 'hw_ag = '.intval($vars['hw_ag'] ?? 100);
 	$values[] = 'hw_min = '.intval($vars['hw_min'] ?? 100);
 	$values[] = 'hw_fuel = '.intval($vars['hw_fuel'] ?? 100);
@@ -509,6 +515,7 @@ function sc3SeriesLevelFormHtml($series = array(), $is_custom = false)
 	$html .= '<tr><th style="text-align: right;">Max ag ratio:</th><td><input type=text size=6 name="max_ag_ratio" value="'.$g('max_ag_ratio', '100').'"></td></tr>';
 	$html .= '<tr><th style="text-align: right;">Max ships (0=unlimited):</th><td><input type=text size=6 name="max_ships" value="'.$g('max_ships', '0').'"></td></tr>';
 	$html .= '<tr><th style="text-align: right;">Initial tech:</th><td><input type=text size=6 name="initial_tech" value="'.$g('initial_tech', '1.0').'"></td></tr>';
+	$html .= '<tr><th style="text-align: right;">Initial tech picks:</th><td><input type=text size=4 name="initial_tech_picks" value="'.$g('initial_tech_picks', '1').'"> (0–16; default 1; Mad Scientist uses 4)</td></tr>';
 	$html .= '<tr><th style="text-align: right;">Homeworld ag / min / fuel:</th><td>';
 	$html .= '<input type=text size=4 name="hw_ag" value="'.$g('hw_ag', '100').'"> / ';
 	$html .= '<input type=text size=4 name="hw_min" value="'.$g('hw_min', '100').'"> / ';

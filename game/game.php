@@ -675,8 +675,13 @@ function techsWaiting($vars)
 		$undeveloped_tech_count = (count($allowed_techs) - $developed_tech_count);
 	}
 
-	$maximum_tech_count = (floor(sqrt($player['tech_level'])) + 3);
-	$techs_available = $maximum_tech_count - $developed_tech_count;
+	$initial_tech = isset($series['initial_tech']) ? (float)$series['initial_tech'] : 1.0;
+	$initial_tech_picks = isset($series['initial_tech_picks']) ? (int)$series['initial_tech_picks'] : 1;
+	$tech_picks_spent = isset($player['tech_picks_spent']) ? (int)$player['tech_picks_spent'] : 0;
+
+	$baseline = (int)floor(sqrt(max(0.0, $initial_tech)));
+	$current = (int)floor(sqrt((float)$player['tech_level']));
+	$techs_available = $current - $baseline + $initial_tech_picks - $tech_picks_spent;
 
 	return min(max(0, $techs_available), max(0, $undeveloped_tech_count));
 }

@@ -449,7 +449,11 @@ function update_game($series, &$game, $update_time)
         	$player['tech_level'] += $player['tech_development'];
 
 		// Inform the player if he has tech developments waiting.
-	        if ($techsWaiting = techsWaiting(array('player_data' => $player)))
+	        if ($techsWaiting = techsWaiting(array(
+				'player_data' => $player,
+				'series_data' => $series,
+				'game_data' => $game,
+			)))
 			$buffered_missive[$player['id']]['techWaiting'][] = 'You have '.$techsWaiting.' new tech development(s) waiting.';
 			
 		// For every diplomatic state this player has with another player, change the status to the new one

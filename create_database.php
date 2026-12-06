@@ -267,6 +267,7 @@ CREATE TABLE players (
   fuel_use smallint(6) NOT NULL default "0",
   tech_development float NOT NULL default "0",
   tech_level float NOT NULL default "0",
+  tech_picks_spent smallint(6) NOT NULL default "0",
   techs text NOT NULL,
   economic_power int(11) NOT NULL default "0",
   military_power int(11) NOT NULL default "0",

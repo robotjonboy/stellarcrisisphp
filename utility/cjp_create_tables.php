@@ -344,6 +344,7 @@ $sql = 'CREATE TABLE IF NOT EXISTS players (
   team_spot varchar(20) NOT NULL default "",
   tech_development float NOT NULL default "0",
   tech_level float NOT NULL default "0",
+  tech_picks_spent smallint(6) NOT NULL default "0",
   techs text NOT NULL,
   traded_in smallint(6) NOT NULL default "0",
   PRIMARY KEY  (series_id,game_number,name),

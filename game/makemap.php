@@ -469,6 +469,7 @@ function initPlayer($vars, $series, $game, $team, $player_slot = '')
 	$values[] = 'last_access = '.time();
 	$values[] = 'last_update = '.$game['update_count'];	
 	$values[] = 'tech_level = '.$tech_level;
+	$values[] = 'tech_picks_spent = 0';
 	$values[] = 'techs = "'.addslashes(sc3StartingTechs($series)).'"';
 	$values[] = 'traded_in = 0';
 	$values[] = 'restricted_techs = 0';

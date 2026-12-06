@@ -1556,6 +1556,10 @@ function seriesParameters($series_id)
 		<td><?php echo number_format($series['initial_tech'] ?? 1.0, 2, '.', ''); ?></td>
 	</tr>
 	<tr>
+		<th>Initial tech picks:</th>
+		<td><?php echo (int)($series['initial_tech_picks'] ?? 1); ?></td>
+	</tr>
+	<tr>
 		<th>Max ag ratio:</th>
 		<td><?php echo $series['max_ag_ratio'] ?? 100; ?></td>
 	</tr>

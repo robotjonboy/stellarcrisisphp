@@ -167,7 +167,7 @@ function techScreen_processing($vars)
 			$extra = '';
 			if ($status === 'Restricted')
 				$extra = ', restricted_techs = restricted_techs + 1';
-			sc_query('UPDATE players SET techs = CONCAT(techs, " '.sc_escape($vars['newTech']).'")'.$extra.' WHERE id = '.((int)$player['id']));
+			sc_query('UPDATE players SET techs = CONCAT(techs, " '.sc_escape($vars['newTech']).'"), tech_picks_spent = tech_picks_spent + 1'.$extra.' WHERE id = '.((int)$player['id']));
 			return sendGameMessage($player, 'You have developed '.$vars['newTech'].'.');
 		}
 	}

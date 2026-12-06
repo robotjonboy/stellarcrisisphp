@@ -181,6 +181,26 @@ ALTER TABLE history
 
 If the server already ran the SC3 remaining-features script above, also run `upgrade_sc3_jumpgate_series.sql`. That fills ship-type options for existing sc3 series that only have Jumpgate: classic ships stay developable (Attack/Science/Colony start Developed), Jumpgate is left as-is, and Carrier/Builder/Morpher are Barred. The script is included at the end of `upgrade_sc3.sql` for first-time upgrades and is safe to re-run.
 
+# Upgrade (initial tech picks)
+Adds series `initial_tech_picks` (default 1) and players `tech_picks_spent` (default 0), fixing Mad Scientist and other series whose Developed starting techs are not exactly three. Design: `docs/design-initial-tech-picks.md`.
+
+1. Deploy the new PHP code.
+2. Apply schema:
+
+```
+mysql -u user -p --database=your_database < upgrade_initial_tech_picks.sql
+```
+
+3. Backfill spent counts **first**, then set Mad Scientist to 4 picks (script does both; leaves the series halted):
+
+```
+php utility/backfill_tech_picks_spent.php
+```
+
+4. Un-halt Mad Scientist when ready for play.
+
+Do not run the ALTER script twice without checking whether the columns already exist.
+
 # Upgrade (password hashing and session tokens)
 These instructions are for an existing server that still stores empire passwords in plaintext and uses a hidden `pass` field for session continuity. Deploy the new PHP code and run:
 
