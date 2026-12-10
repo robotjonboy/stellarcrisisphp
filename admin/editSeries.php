@@ -20,7 +20,7 @@ function editSeries($vars, $message = '')
 	debugecho("**--editSeries---dump of vars--**");
 	foreach ($vars as $var => $val)
 	{
-		debugecho("$var is $val");
+		debugecho($var.' is '.(is_scalar($val) || $val === null ? (string)$val : print_r($val, true)));
 	}
 	debugecho("");
 	reset($vars); //rewind just in case anyone else uses each
@@ -372,7 +372,7 @@ function editSeries_processing($vars)
 	debugecho("**--editSeries_processing--dump of vars--**");
 	foreach ($vars as $var => $val)
 	{
-		debugecho("$var is $val");
+		debugecho($var.' is '.(is_scalar($val) || $val === null ? (string)$val : print_r($val, true)));
 	}
 	reset($vars); //just in case anyone else uses each
 
