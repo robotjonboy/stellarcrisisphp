@@ -664,10 +664,9 @@ function techsWaiting($vars)
 
 	if ($game && ($game['game_type'] ?? '') === 'sc3' && !empty($game['ship_type_options']))
 	{
-		// Ensure series caps available for restricted filtering
-		if ($series)
-			$game['max_restricted_techs'] = $series['max_restricted_techs'] ?? 0;
-		$undeveloped_tech_count = count(sc3DevelopableTechs($game, $player));
+		// Cap by techs that still exist, including restricted techs the player
+		// cannot select until a trade-in frees a slot.
+		$undeveloped_tech_count = count(sc3UndevelopedTechPool($game, $player));
 	}
 	else
 	{

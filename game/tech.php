@@ -97,6 +97,27 @@ function techScreen($vars)
 		}
 		if (!count($restricted))
 			echo '&nbsp;';
+		else if ($techs_waiting > 0 && !$can_pick_restricted && !count($unrestricted))
+		{
+			$can_trade = false;
+			if ($max_t > $have_t)
+			{
+				foreach (explode(' ', trim($player['techs'])) as $owned_type)
+				{
+					if ($owned_type !== '' && sc3GetShipTypeStatus($game, $owned_type) === 'Restricted')
+					{
+						$can_trade = true;
+						break;
+					}
+				}
+			}
+			echo '<div style="font-size: smaller;">';
+			if ($can_trade)
+				echo 'A trade-in is required before another restricted tech can be selected.';
+			else
+				echo 'No restricted tech selection is available.';
+			echo '</div>';
+		}
 		echo '</td></tr>';
 	}
 

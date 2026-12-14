@@ -231,7 +231,32 @@ function sc3StartingTechs($series)
 }
 
 /**
+ * Undeveloped techs still in the pool. Restricted techs are included even when
+ * the player is at the restricted cap, because a trade-in can free a slot.
+ * Use this for "developments waiting". Use sc3DevelopableTechs() for what
+ * can be selected on this visit.
+ */
+function sc3UndevelopedTechPool($game, $player)
+{
+	$owned = array_filter(explode(' ', trim($player['techs'])));
+	$types = getEffectiveShipTypeNames($game['game_type'] ?? 'sc2');
+	$pool = array();
+
+	foreach ($types as $type)
+	{
+		if (in_array($type, $owned, true))
+			continue;
+		$status = sc3GetShipTypeStatus($game, $type);
+		if ($status === 'Unrestricted' || $status === 'Restricted')
+			$pool[] = $type;
+	}
+	return $pool;
+}
+
+/**
  * Techs the player may still develop (respecting barred / restricted caps).
+ * Do not use this to count developments waiting; a full restricted cap hides
+ * techs that a trade-in would make selectable. Use sc3UndevelopedTechPool().
  */
 function sc3DevelopableTechs($game, $player)
 {
