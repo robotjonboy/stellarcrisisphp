@@ -221,6 +221,11 @@ function gameAction($vars)
 		trigger_error('Invalid $player record found in gameAction(). Fix me.');
 		$vars['gameAction'] = 'DEAD';
 		}
+
+	// form.submit() (zoomed Systems auto-update) and Enter-key submits omit gameAction.
+	// Stay on the current play screen instead of warning / falling into the default case.
+	if (!isset($vars['gameAction']) || $vars['gameAction'] === '')
+		$vars['gameAction'] = isset($vars['play']) && $vars['play'] !== '' ? $vars['play'] : 'Info';
 		
   	// After processing, we go to the page the user requested.
 	switch ($vars['gameAction'])
