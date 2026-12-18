@@ -198,7 +198,8 @@ function gameHistory_processing($vars)
 		case 'Previous Page':
 			if ($vars['first_record'] == -1)
 				{
-				$select = sc_query('SELECT COUNT(id) as c FROM gamelog '.$conditions);
+				$where = count($conditions) ? ' WHERE '.implode(' AND ', $conditions) : '';
+				$select = sc_query('SELECT COUNT(id) as c FROM gamelog'.$where);
 				$line = $select->fetch_assoc();
 				$recorded_games = $line['c'];
 				$last_page_count = ($recorded_games % $server['histories_per_page']);
